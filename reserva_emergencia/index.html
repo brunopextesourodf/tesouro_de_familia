@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Reserva de Emergência</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0288D1, #00BFA5);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .intro {
+            background: #F8F9FA;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #00BFA5;
+        }
+
+        .question {
+            background: white;
+            border: 2px solid #F8F9FA;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2C3E50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: #0288D1;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .option label {
+            display: block;
+            padding: 15px 20px;
+            background: #F8F9FA;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: #2C3E50;
+        }
+
+        .option label:hover {
+            background: white;
+            border-color: #0288D1;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: #00BFA5;
+            color: white;
+            border-color: #00BFA5;
+            font-weight: 600;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #00BFA5, #0288D1);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin: 30px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+            border-left: 4px solid #c62828;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .result {
+            display: none;
+            background: linear-gradient(135deg, #00BFA5, #0288D1);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-months {
+            font-size: 5rem;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+
+        .result-text {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .vulnerability-level {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 15px;
+        }
+
+        .calculator {
+            background: #F8F9FA;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .calculator.show {
+            display: block;
+        }
+
+        .calculator h3 {
+            color: #2C3E50;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #7F8C8D;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            background: white;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0288D1;
+        }
+
+        .total-result {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 20px;
+            border: 2px solid #0288D1;
+            display: none;
+        }
+
+        .total-result.show {
+            display: block;
+        }
+
+        .total-value {
+            color: #0288D1;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        /* Destaque especial para Reserva Total */
+        #totalResult {
+            background: linear-gradient(135deg, #FFB300, #FF6F00);
+            border: 3px solid #FF6F00;
+            box-shadow: 0 4px 16px rgba(255, 111, 0, 0.3);
+            transform: scale(1.02);
+            margin-top: 30px;
+        }
+
+        #totalResult .total-value {
+            color: white;
+            font-size: 3.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        #totalResult div:first-child {
+            color: rgba(255,255,255,0.95);
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #7F8C8D;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Simulador de Reserva de Emergência</h1>
+            <p>Descubra quantos meses você precisa guardar para ter paz financeira</p>
+        </header>
+
+        <div class="content">
+            <div class="intro">
+                <p><strong>📊 Como funciona:</strong> Responda às 7 perguntas abaixo sobre sua situação financeira e familiar.</p>
+            </div>
+
+            <!-- Pergunta 1 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">1</span>
+                    <span>Quantas fontes de renda a família tem?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q1a" name="q1" value="0">
+                        <label for="q1a">Múltiplas fontes (salários + negócio próprio + aluguéis + renda passiva + etc)</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1b" name="q1" value="1">
+                        <label for="q1b">2 fontes (ex: salário + um aluguel)</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1c" name="q1" value="2">
+                        <label for="q1c">1 fonte apenas (só salário)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 2 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">2</span>
+                    <span>Quantas pessoas trabalham na família?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q2a" name="q2" value="0">
+                        <label for="q2a">2 ou mais pessoas trabalham</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2b" name="q2" value="1">
+                        <label for="q2b">2 pessoas trabalham mas uma tem renda instável/baixa ou ambas trabalham na mesma empresa/negócio familiar</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2c" name="q2" value="2">
+                        <label for="q2c">1 pessoa trabalha</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 3 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">3</span>
+                    <span>Tem dependentes? Quantos? Que tipo?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q3a" name="q3" value="0">
+                        <label for="q3a">Sem dependentes ou filhos adultos independentes</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3b" name="q3" value="1">
+                        <label for="q3b">Poucos dependentes (1-2 filhos maiores ou 1 idoso)</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3c" name="q3" value="2">
+                        <label for="q3c">Muitos dependentes ou filhos pequenos ou múltiplos idosos/deficientes</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 4 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">4</span>
+                    <span>Alguém tem comorbidade ou problema de saúde sério?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q4a" name="q4" value="0">
+                        <label for="q4a">Ninguém na família tem problema de saúde</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4b" name="q4" value="1">
+                        <label for="q4b">Problema de saúde controlado/leve (ex: diabetes controlada)</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4c" name="q4" value="2">
+                        <label for="q4c">Problema de saúde grave ou múltiplos problemas</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 5 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">5</span>
+                    <span>Qual o vínculo de trabalho?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q5a" name="q5" value="0">
+                        <label for="q5a">Servidor público concursado ou CLT em empresa grande/estável</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5b" name="q5" value="1">
+                        <label for="q5b">CLT em empresa média/instável ou PJ com contratos longos</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5c" name="q5" value="2">
+                        <label for="q5c">PJ sem contratos fixos, empresário ou autônomo</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 6 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">6</span>
+                    <span>Mora em imóvel próprio ou alugado?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q6a" name="q6" value="0">
+                        <label for="q6a">Imóvel próprio quitado</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6b" name="q6" value="1">
+                        <label for="q6b">Imóvel próprio financiado</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6c" name="q6" value="2">
+                        <label for="q6c">Aluguel</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pergunta 7 -->
+            <div class="question">
+                <div class="question-title">
+                    <span class="question-number">7</span>
+                    <span>Tem dívidas de longo prazo?</span>
+                </div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q7a" name="q7" value="0">
+                        <label for="q7a">Sem dívidas</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7b" name="q7" value="1">
+                        <label for="q7b">Só financiamento imobiliário ou financiamento de carro</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7c" name="q7" value="2">
+                        <label for="q7c">Múltiplas dívidas ou dívidas pessoais/cartão parcelado</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                ⚠️ Por favor, responda todas as 7 perguntas antes de calcular.
+            </div>
+
+            <button class="calculate-btn" id="calcBtn">📊 Calcular Minha Reserva</button>
+
+            <!-- Resultado -->
+            <div class="result" id="result">
+                <div class="result-text">Você precisa de</div>
+                <div class="result-months" id="resultMonths">9</div>
+                <div class="result-text">meses de reserva de emergência</div>
+                <div class="vulnerability-level" id="vulnerabilityLevel">Vulnerabilidade Média</div>
+            </div>
+
+            <!-- Calculadora -->
+            <div class="calculator" id="calculator">
+                <h3>💵 Calcule o Valor Total da Sua Reserva</h3>
+                
+                <div class="input-group">
+                    <label>1) Renda mensal líquida da família</label>
+                    <input type="text" id="monthlyIncome" placeholder="Ex: 8000">
+                </div>
+
+                <div class="input-group">
+                    <label>2) Valor investido mensalmente para aposentadoria</label>
+                    <input type="text" id="retirementInvestment" placeholder="Ex: 1500">
+                </div>
+
+                <div class="input-group">
+                    <label>3) Valor poupado mensalmente para objetivos de curto/médio prazo</label>
+                    <input type="text" id="shortTermSavings" placeholder="Ex: 500">
+                </div>
+
+                <div class="total-result" id="monthlyCostResult">
+                    <div style="font-size: 0.9rem; color: #7F8C8D; margin-bottom: 10px;">Custo de Vida Mensal (1 - 2 - 3)</div>
+                    <div class="total-value" id="monthlyCostValue" style="font-size: 2rem;">R$ 6.000</div>
+                </div>
+
+                <div class="total-result" id="totalResult">
+                    <div style="font-size: 0.9rem; color: #7F8C8D; margin-bottom: 10px;">Reserva Total Necessária</div>
+                    <div class="total-value" id="totalValue">R$ 54.000</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Tesouro de Família</strong> | Educação Financeira para Famílias</p>
+        </footer>
+    </div>
+
+    <script>
+        const pointsToMonths = {
+            0: 3, 1: 3, 2: 3,
+            3: 4, 4: 4,
+            5: 5, 6: 5,
+            7: 7, 8: 7,
+            9: 9, 10: 9,
+            11: 11, 12: 11,
+            13: 12, 14: 12
+        };
+
+        const vulnerabilityLevels = {
+            3: 'Vulnerabilidade Muito Baixa',
+            4: 'Vulnerabilidade Baixa',
+            5: 'Vulnerabilidade Baixa-Média',
+            7: 'Vulnerabilidade Média',
+            9: 'Vulnerabilidade Média-Alta',
+            11: 'Vulnerabilidade Alta',
+            12: 'Vulnerabilidade Muito Alta'
+        };
+
+        let calculatedMonths = 0;
+
+        document.getElementById('calcBtn').addEventListener('click', function() {
+            let totalPoints = 0;
+            let allAnswered = true;
+
+            for (let i = 1; i <= 7; i++) {
+                const selected = document.querySelector('input[name="q' + i + '"]:checked');
+                if (!selected) {
+                    allAnswered = false;
+                    break;
+                }
+                totalPoints += parseInt(selected.value);
+            }
+
+            if (!allAnswered) {
+                document.getElementById('errorMessage').classList.add('show');
+                return;
+            }
+
+            document.getElementById('errorMessage').classList.remove('show');
+
+            calculatedMonths = pointsToMonths[totalPoints];
+
+            document.getElementById('resultMonths').textContent = calculatedMonths;
+            document.getElementById('vulnerabilityLevel').textContent = vulnerabilityLevels[calculatedMonths];
+            document.getElementById('result').classList.add('show');
+            document.getElementById('calculator').classList.add('show');
+
+            setTimeout(function() {
+                document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        });
+
+        function calcularValorTotal() {
+            // Pega os valores dos 3 campos
+            const incomeInput = document.getElementById('monthlyIncome').value;
+            const retirementInput = document.getElementById('retirementInvestment').value;
+            const savingsInput = document.getElementById('shortTermSavings').value;
+            
+            // Remove formatação e converte para número
+            const income = incomeInput ? parseInt(incomeInput.replace(/\D/g, '')) : 0;
+            const retirement = retirementInput ? parseInt(retirementInput.replace(/\D/g, '')) : 0;
+            const savings = savingsInput ? parseInt(savingsInput.replace(/\D/g, '')) : 0;
+            
+            // Calcula custo de vida mensal
+            const monthlyCost = income - retirement - savings;
+            
+            // Só mostra resultados se tiver pelo menos a renda preenchida
+            if (income > 0) {
+                // Mostra custo de vida mensal
+                document.getElementById('monthlyCostValue').textContent = 'R$ ' + monthlyCost.toLocaleString('pt-BR');
+                document.getElementById('monthlyCostResult').classList.add('show');
+                
+                // Calcula e mostra reserva total
+                const totalReserve = monthlyCost * calculatedMonths;
+                document.getElementById('totalValue').textContent = 'R$ ' + totalReserve.toLocaleString('pt-BR');
+                document.getElementById('totalResult').classList.add('show');
+            } else {
+                document.getElementById('monthlyCostResult').classList.remove('show');
+                document.getElementById('totalResult').classList.remove('show');
+            }
+        }
+
+        // Adiciona formatação e cálculo automático nos 3 campos
+        document.getElementById('monthlyIncome').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value) {
+                e.target.value = parseInt(value).toLocaleString('pt-BR');
+            }
+            calcularValorTotal();
+        });
+
+        document.getElementById('retirementInvestment').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value) {
+                e.target.value = parseInt(value).toLocaleString('pt-BR');
+            }
+            calcularValorTotal();
+        });
+
+        document.getElementById('shortTermSavings').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value) {
+                e.target.value = parseInt(value).toLocaleString('pt-BR');
+            }
+            calcularValorTotal();
+        });
+    </script>
+</body>
+</html>
