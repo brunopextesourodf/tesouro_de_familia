@@ -548,10 +548,23 @@
             document.getElementById('result').classList.add('show');
             document.getElementById('calculator').classList.add('show');
 
+            // Se a calculadora já foi preenchida antes, recalcular automaticamente
+            recalcularReservaTotal();
+
             setTimeout(function() {
                 document.getElementById('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
             }, 100);
         });
+
+        function recalcularReservaTotal() {
+            // Verifica se pelo menos o campo de renda já foi preenchido
+            const incomeInput = document.getElementById('monthlyIncome').value;
+            
+            if (incomeInput) {
+                // Se já tem valor preenchido, recalcula tudo
+                calcularValorTotal();
+            }
+        }
 
         function calcularValorTotal() {
             // Pega os valores dos 3 campos
