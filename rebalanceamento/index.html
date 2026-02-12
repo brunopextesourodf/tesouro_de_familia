@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Rebalanceamento de Carteira - Tesouro de Familia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a5f, #2d6a4f);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .intro {
+            background: #f0f7f4;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2d6a4f;
+            font-size: 0.9rem;
+            color: #444;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #2d6a4f;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input.currency-input {
+            padding-left: 35px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.15);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .row > * {
+            flex: 1;
+        }
+
+        .asset-card {
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 12px;
+            position: relative;
+            transition: box-shadow 0.2s;
+        }
+
+        .asset-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .asset-card .asset-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .asset-card .asset-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #1e3a5f;
+        }
+
+        .asset-card .badge {
+            font-size: 0.75rem;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .badge-brl {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .badge-usd {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .asset-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        .asset-fields.with-exchange {
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: #c0392b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            line-height: 1;
+        }
+
+        .btn-remove:hover {
+            background: #fdecea;
+        }
+
+        .btn-add {
+            background: #f0f7f4;
+            border: 2px dashed #2d6a4f;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            color: #2d6a4f;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .btn-add:hover {
+            background: #e0f0e8;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #1e3a5f, #2d6a4f);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(30, 58, 95, 0.3);
+        }
+
+        .error-msg {
+            background: #fdecea;
+            color: #c0392b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: none;
+            border-left: 4px solid #c0392b;
+        }
+
+        .error-msg.visible {
+            display: block;
+        }
+
+        /* Resultados */
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .results-header h2 {
+            font-size: 1.3rem;
+            color: #1e3a5f;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .summary-card .label {
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 4px;
+        }
+
+        .summary-card .value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1e3a5f;
+        }
+
+        .result-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .result-table thead th {
+            background: #1e3a5f;
+            color: white;
+            padding: 12px 14px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        .result-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .result-table tbody tr:nth-child(even) {
+            background: #f8faf9;
+        }
+
+        .result-table tbody tr:hover {
+            background: #eef5f1;
+        }
+
+        .result-table td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-table .text-right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .result-table .highlight {
+            font-weight: 700;
+            color: #2d6a4f;
+        }
+
+        .result-table tfoot td {
+            background: #f0f7f4;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-top: 2px solid #2d6a4f;
+        }
+
+        .bar-container {
+            display: flex;
+            gap: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 32px;
+            margin-bottom: 8px;
+        }
+
+        .bar-segment {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 600;
+            transition: width 0.5s;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .bar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .bar-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        .comparison-bars {
+            margin-bottom: 25px;
+        }
+
+        .comparison-bars h3 {
+            font-size: 0.95rem;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .comparison-label {
+            font-size: 0.82rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem;
+            color: #92400e;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 12px;
+            }
+
+            header {
+                padding: 25px 20px;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .asset-fields,
+            .asset-fields.with-exchange {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .result-table {
+                font-size: 0.8rem;
+            }
+
+            .result-table thead th,
+            .result-table td {
+                padding: 8px 10px;
+            }
+
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Simulador de Rebalanceamento de Carteira</h1>
+            <p>Descubra quanto aportar em cada classe de ativo para manter sua carteira equilibrada</p>
+        </header>
+
+        <div class="content">
+            <div class="intro">
+                <strong>Como funciona:</strong> Informe suas classes de ativos com a meta percentual desejada,
+                o valor atual de cada uma e o valor que deseja aportar. O simulador calculara como distribuir
+                o aporte para aproximar sua carteira da alocacao ideal. Para ativos em dolar, informe a cotacao
+                do dia para conversao automatica.
+            </div>
+
+            <!-- Valor do Aporte -->
+            <div class="section">
+                <div class="section-title">Valor do Aporte</div>
+                <div class="row">
+                    <div class="input-group">
+                        <label for="aporte">Quanto voce deseja aportar? (R$)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">R$</span>
+                            <input type="text" id="aporte" class="currency-input" placeholder="0,00" inputmode="decimal">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="cotacaoDolar">Cotacao do dolar (R$)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">R$</span>
+                            <input type="text" id="cotacaoDolar" class="currency-input" placeholder="5,70" inputmode="decimal">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Classes de Ativos -->
+            <div class="section">
+                <div class="section-title">Classes de Ativos</div>
+                <div id="assetList"></div>
+                <button class="btn-add" id="btnAddAsset">+ Adicionar classe de ativo</button>
+            </div>
+
+            <!-- Erro -->
+            <div class="error-msg" id="errorMsg"></div>
+
+            <!-- Botao Calcular -->
+            <button class="btn-calculate" id="btnCalculate">Calcular Rebalanceamento</button>
+
+            <!-- Resultados -->
+            <div class="results" id="results">
+                <div class="results-header">
+                    <h2>Resultado do Rebalanceamento</h2>
+                </div>
+
+                <div class="summary-cards" id="summaryCards"></div>
+
+                <div class="comparison-bars" id="comparisonBars"></div>
+
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Classe</th>
+                            <th class="text-right">Atual (R$)</th>
+                            <th class="text-right">Meta %</th>
+                            <th class="text-right">Atual %</th>
+                            <th class="text-right">Aportar (R$)</th>
+                            <th class="text-right">Nova %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultBody"></tbody>
+                    <tfoot id="resultFoot"></tfoot>
+                </table>
+
+                <div id="resultNotes"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // ESTADO DA APLICACAO
+        // =====================================================
+        const COLORS = [
+            '#1e3a5f', '#2d6a4f', '#e76f51', '#f4a261',
+            '#264653', '#2a9d8f', '#e9c46a', '#d62828',
+            '#6a4c93', '#1982c4', '#8ac926', '#ff595e'
+        ];
+
+        let assets = [
+            { name: 'Acoes', target: 50, current: '', currency: 'BRL' },
+            { name: 'FIIs', target: 30, current: '', currency: 'BRL' },
+            { name: 'Renda Fixa', target: 20, current: '', currency: 'BRL' }
+        ];
+
+        // =====================================================
+        // FORMATACAO DE MOEDA
+        // =====================================================
+        function parseCurrency(value) {
+            if (!value) return 0;
+            const cleaned = String(value).replace(/\./g, '').replace(',', '.');
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function formatCurrency(value) {
+            return value.toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function formatCurrencyBRL(value) {
+            return 'R$ ' + formatCurrency(value);
+        }
+
+        function applyCurrencyMask(input) {
+            input.addEventListener('input', function () {
+                let val = this.value.replace(/[^\d]/g, '');
+                if (val === '') {
+                    this.value = '';
+                    return;
+                }
+                val = (parseInt(val, 10) / 100).toFixed(2);
+                this.value = formatCurrency(parseFloat(val));
+            });
+        }
+
+        // =====================================================
+        // RENDERIZACAO DAS CLASSES
+        // =====================================================
+        function renderAssets() {
+            const list = document.getElementById('assetList');
+            list.innerHTML = '';
+
+            assets.forEach(function (asset, index) {
+                const isUSD = asset.currency === 'USD';
+                const card = document.createElement('div');
+                card.className = 'asset-card';
+
+                const badgeClass = isUSD ? 'badge-usd' : 'badge-brl';
+                const badgeText = isUSD ? 'USD' : 'BRL';
+                const currencyLabel = isUSD ? 'Valor atual (US$)' : 'Valor atual (R$)';
+                const currencyPrefix = isUSD ? 'US$' : 'R$';
+
+                let exchangeField = '';
+                if (isUSD) {
+                    exchangeField = '';
+                }
+
+                card.innerHTML =
+                    '<div class="asset-header">' +
+                        '<span class="asset-name">' + escapeHtml(asset.name) + '</span>' +
+                        '<div>' +
+                            '<span class="badge ' + badgeClass + '">' + badgeText + '</span> ' +
+                            (assets.length > 1 ? '<button class="btn-remove" data-index="' + index + '" title="Remover classe">&times;</button>' : '') +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="asset-fields' + (isUSD ? ' with-exchange' : '') + '">' +
+                        '<div class="input-group">' +
+                            '<label>Nome</label>' +
+                            '<input type="text" class="asset-name-input" data-index="' + index + '" value="' + escapeHtml(asset.name) + '">' +
+                        '</div>' +
+                        '<div class="input-group">' +
+                            '<label>Meta (%)</label>' +
+                            '<input type="number" class="asset-target-input" data-index="' + index + '" value="' + asset.target + '" min="0" max="100" step="any">' +
+                        '</div>' +
+                        '<div class="input-group">' +
+                            '<label>' + currencyLabel + '</label>' +
+                            '<div class="input-wrapper">' +
+                                '<span class="currency-symbol">' + currencyPrefix + '</span>' +
+                                '<input type="text" class="currency-input asset-current-input" data-index="' + index + '" value="' + (asset.current !== '' ? formatCurrency(asset.current) : '') + '" placeholder="0,00" inputmode="decimal">' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="input-group">' +
+                            '<label>Moeda</label>' +
+                            '<select class="asset-currency-input" data-index="' + index + '">' +
+                                '<option value="BRL"' + (asset.currency === 'BRL' ? ' selected' : '') + '>Real (BRL)</option>' +
+                                '<option value="USD"' + (asset.currency === 'USD' ? ' selected' : '') + '>Dolar (USD)</option>' +
+                            '</select>' +
+                        '</div>' +
+                    '</div>';
+
+                list.appendChild(card);
+            });
+
+            bindAssetEvents();
+        }
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function bindAssetEvents() {
+            document.querySelectorAll('.asset-name-input').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    var i = parseInt(this.dataset.index);
+                    assets[i].name = this.value.trim() || ('Classe ' + (i + 1));
+                    renderAssets();
+                });
+            });
+
+            document.querySelectorAll('.asset-target-input').forEach(function (el) {
+                el.addEventListener('input', function () {
+                    var i = parseInt(this.dataset.index);
+                    assets[i].target = parseFloat(this.value) || 0;
+                });
+            });
+
+            document.querySelectorAll('.asset-current-input').forEach(function (el) {
+                applyCurrencyMask(el);
+                el.addEventListener('change', function () {
+                    var i = parseInt(this.dataset.index);
+                    assets[i].current = parseCurrency(this.value);
+                });
+            });
+
+            document.querySelectorAll('.asset-currency-input').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    var i = parseInt(this.dataset.index);
+                    assets[i].currency = this.value;
+                    renderAssets();
+                });
+            });
+
+            document.querySelectorAll('.btn-remove').forEach(function (el) {
+                el.addEventListener('click', function () {
+                    var i = parseInt(this.dataset.index);
+                    assets.splice(i, 1);
+                    renderAssets();
+                });
+            });
+        }
+
+        // =====================================================
+        // ADICIONAR CLASSE
+        // =====================================================
+        document.getElementById('btnAddAsset').addEventListener('click', function () {
+            assets.push({ name: '', target: 0, current: '', currency: 'BRL' });
+            renderAssets();
+            var inputs = document.querySelectorAll('.asset-name-input');
+            if (inputs.length > 0) {
+                inputs[inputs.length - 1].focus();
+            }
+        });
+
+        // =====================================================
+        // VALIDACAO
+        // =====================================================
+        function validate() {
+            var errors = [];
+            var aporte = parseCurrency(document.getElementById('aporte').value);
+            var cotacao = parseCurrency(document.getElementById('cotacaoDolar').value);
+            var hasUSD = assets.some(function (a) { return a.currency === 'USD'; });
+
+            if (aporte <= 0) {
+                errors.push('Informe o valor do aporte.');
+            }
+
+            if (hasUSD && cotacao <= 0) {
+                errors.push('Voce possui classes em dolar. Informe a cotacao do dolar.');
+            }
+
+            var totalTarget = 0;
+            assets.forEach(function (a) {
+                totalTarget += a.target;
+            });
+
+            if (Math.abs(totalTarget - 100) > 0.01) {
+                errors.push('A soma das metas deve ser exatamente 100%. Atualmente esta em ' + formatCurrency(totalTarget) + '%.');
+            }
+
+            var emptyNames = assets.some(function (a) { return !a.name.trim(); });
+            if (emptyNames) {
+                errors.push('Todas as classes devem ter um nome.');
+            }
+
+            var duplicateNames = new Set();
+            var hasDuplicate = false;
+            assets.forEach(function (a) {
+                var key = a.name.trim().toLowerCase();
+                if (duplicateNames.has(key)) hasDuplicate = true;
+                duplicateNames.add(key);
+            });
+            if (hasDuplicate) {
+                errors.push('Nao e permitido ter classes com nomes duplicados.');
+            }
+
+            return errors;
+        }
+
+        // =====================================================
+        // CALCULO DO REBALANCEAMENTO
+        // =====================================================
+        function calculate() {
+            var errorDiv = document.getElementById('errorMsg');
+            var errors = validate();
+
+            if (errors.length > 0) {
+                errorDiv.innerHTML = errors.join('<br>');
+                errorDiv.classList.add('visible');
+                document.getElementById('results').classList.remove('visible');
+                return;
+            }
+            errorDiv.classList.remove('visible');
+
+            var aporte = parseCurrency(document.getElementById('aporte').value);
+            var cotacao = parseCurrency(document.getElementById('cotacaoDolar').value);
+
+            // Converter tudo para BRL
+            var data = assets.map(function (a, i) {
+                var currentRaw = typeof a.current === 'number' ? a.current : parseCurrency(a.current);
+                var currentBRL = a.currency === 'USD' ? currentRaw * cotacao : currentRaw;
+                return {
+                    name: a.name,
+                    target: a.target / 100,
+                    currentBRL: currentBRL,
+                    currentRaw: currentRaw,
+                    currency: a.currency,
+                    color: COLORS[i % COLORS.length],
+                    allocation: 0
+                };
+            });
+
+            var totalCurrentBRL = 0;
+            data.forEach(function (d) { totalCurrentBRL += d.currentBRL; });
+
+            var totalAfter = totalCurrentBRL + aporte;
+
+            // Algoritmo de rebalanceamento:
+            // 1. Calcula o deficit de cada classe (valor ideal - valor atual)
+            // 2. Se todas as classes tem deficit positivo, distribui proporcionalmente
+            // 3. Se alguma classe esta acima da meta, ela recebe 0 e redistribui entre as demais
+            var remaining = aporte;
+            var locked = {};
+
+            // Iteracao para lidar com classes acima da meta
+            for (var iter = 0; iter < data.length; iter++) {
+                var totalDeficit = 0;
+                var deficits = [];
+
+                data.forEach(function (d, i) {
+                    if (locked[i]) {
+                        deficits.push(0);
+                        return;
+                    }
+                    var ideal = totalAfter * d.target;
+                    var deficit = ideal - d.currentBRL;
+                    if (deficit <= 0) {
+                        d.allocation = 0;
+                        locked[i] = true;
+                        remaining -= 0;
+                        deficits.push(0);
+                    } else {
+                        deficits.push(deficit);
+                        totalDeficit += deficit;
+                    }
+                });
+
+                if (totalDeficit <= 0) break;
+
+                // Distribui o aporte restante proporcionalmente aos deficits
+                var allocated = 0;
+                var allFit = true;
+                data.forEach(function (d, i) {
+                    if (locked[i]) return;
+                    var share = (deficits[i] / totalDeficit) * remaining;
+                    d.allocation = Math.max(0, share);
+                    allocated += d.allocation;
+                });
+
+                // Verificar se alguma alocacao excedeu o necessario (nao deveria, mas seguranca)
+                var needsRerun = false;
+                data.forEach(function (d, i) {
+                    if (locked[i]) return;
+                    var ideal = totalAfter * d.target;
+                    if (d.currentBRL + d.allocation > ideal + 0.01) {
+                        d.allocation = Math.max(0, ideal - d.currentBRL);
+                        locked[i] = true;
+                        needsRerun = true;
+                    }
+                });
+
+                if (!needsRerun) break;
+
+                remaining = aporte;
+                data.forEach(function (d) {
+                    remaining -= d.allocation;
+                });
+            }
+
+            // Ajuste final: garantir que soma das alocacoes = aporte
+            var totalAlloc = 0;
+            data.forEach(function (d) { totalAlloc += d.allocation; });
+            var diff = aporte - totalAlloc;
+            if (Math.abs(diff) > 0.01) {
+                // Distribui a diferenca na maior alocacao nao travada
+                var maxIdx = -1;
+                var maxAlloc = -1;
+                data.forEach(function (d, i) {
+                    if (!locked[i] && d.allocation > maxAlloc) {
+                        maxAlloc = d.allocation;
+                        maxIdx = i;
+                    }
+                });
+                if (maxIdx >= 0) {
+                    data[maxIdx].allocation += diff;
+                }
+            }
+
+            showResults(data, aporte, totalCurrentBRL, totalAfter);
+        }
+
+        // =====================================================
+        // EXIBICAO DOS RESULTADOS
+        // =====================================================
+        function showResults(data, aporte, totalCurrent, totalAfter) {
+            var resultsDiv = document.getElementById('results');
+
+            // Cards de resumo
+            document.getElementById('summaryCards').innerHTML =
+                '<div class="summary-card">' +
+                    '<div class="label">Carteira Atual</div>' +
+                    '<div class="value">' + formatCurrencyBRL(totalCurrent) + '</div>' +
+                '</div>' +
+                '<div class="summary-card">' +
+                    '<div class="label">Aporte</div>' +
+                    '<div class="value">' + formatCurrencyBRL(aporte) + '</div>' +
+                '</div>' +
+                '<div class="summary-card">' +
+                    '<div class="label">Carteira Apos Aporte</div>' +
+                    '<div class="value">' + formatCurrencyBRL(totalAfter) + '</div>' +
+                '</div>';
+
+            // Barras comparativas
+            var barsHtml = '<h3>Comparativo de Alocacao</h3>';
+
+            // Barra: Alocacao Atual
+            barsHtml += '<div class="comparison-label">Alocacao Atual</div>';
+            barsHtml += '<div class="bar-container">';
+            data.forEach(function (d) {
+                var pct = totalCurrent > 0 ? (d.currentBRL / totalCurrent * 100) : 0;
+                barsHtml += '<div class="bar-segment" style="width:' + pct + '%;background:' + d.color + '">' +
+                    (pct >= 5 ? pct.toFixed(1) + '%' : '') +
+                '</div>';
+            });
+            barsHtml += '</div>';
+
+            // Barra: Meta
+            barsHtml += '<div class="comparison-label">Meta</div>';
+            barsHtml += '<div class="bar-container">';
+            data.forEach(function (d) {
+                barsHtml += '<div class="bar-segment" style="width:' + (d.target * 100) + '%;background:' + d.color + '">' +
+                    (d.target * 100 >= 5 ? (d.target * 100).toFixed(1) + '%' : '') +
+                '</div>';
+            });
+            barsHtml += '</div>';
+
+            // Barra: Apos Aporte
+            barsHtml += '<div class="comparison-label">Apos Aporte</div>';
+            barsHtml += '<div class="bar-container">';
+            data.forEach(function (d) {
+                var newVal = d.currentBRL + d.allocation;
+                var pct = totalAfter > 0 ? (newVal / totalAfter * 100) : 0;
+                barsHtml += '<div class="bar-segment" style="width:' + pct + '%;background:' + d.color + '">' +
+                    (pct >= 5 ? pct.toFixed(1) + '%' : '') +
+                '</div>';
+            });
+            barsHtml += '</div>';
+
+            // Legenda
+            barsHtml += '<div class="bar-legend">';
+            data.forEach(function (d) {
+                barsHtml += '<div class="bar-legend-item"><div class="legend-dot" style="background:' + d.color + '"></div>' + escapeHtml(d.name) + '</div>';
+            });
+            barsHtml += '</div>';
+
+            document.getElementById('comparisonBars').innerHTML = barsHtml;
+
+            // Tabela de resultados
+            var tbody = '';
+            var totalAlloc = 0;
+            data.forEach(function (d) {
+                var pctAtual = totalCurrent > 0 ? (d.currentBRL / totalCurrent * 100) : 0;
+                var newVal = d.currentBRL + d.allocation;
+                var pctNovo = totalAfter > 0 ? (newVal / totalAfter * 100) : 0;
+                totalAlloc += d.allocation;
+
+                tbody +=
+                    '<tr>' +
+                        '<td>' + escapeHtml(d.name) + (d.currency === 'USD' ? ' <span class="badge badge-usd" style="font-size:0.7rem">USD</span>' : '') + '</td>' +
+                        '<td class="text-right">' + formatCurrencyBRL(d.currentBRL) + '</td>' +
+                        '<td class="text-right">' + (d.target * 100).toFixed(1) + '%</td>' +
+                        '<td class="text-right">' + pctAtual.toFixed(1) + '%</td>' +
+                        '<td class="text-right highlight">' + formatCurrencyBRL(d.allocation) + '</td>' +
+                        '<td class="text-right">' + pctNovo.toFixed(1) + '%</td>' +
+                    '</tr>';
+            });
+            document.getElementById('resultBody').innerHTML = tbody;
+
+            document.getElementById('resultFoot').innerHTML =
+                '<tr>' +
+                    '<td>Total</td>' +
+                    '<td class="text-right">' + formatCurrencyBRL(totalCurrent) + '</td>' +
+                    '<td class="text-right">100%</td>' +
+                    '<td class="text-right">100%</td>' +
+                    '<td class="text-right highlight">' + formatCurrencyBRL(totalAlloc) + '</td>' +
+                    '<td class="text-right">100%</td>' +
+                '</tr>';
+
+            // Notas
+            var notes = '';
+            var hasOverweight = data.some(function (d) {
+                return d.allocation === 0 && d.currentBRL > totalAfter * d.target + 0.01;
+            });
+            if (hasOverweight) {
+                var overClasses = [];
+                data.forEach(function (d) {
+                    if (d.allocation === 0 && d.currentBRL > totalAfter * d.target + 0.01) {
+                        overClasses.push(d.name);
+                    }
+                });
+                notes += '<div class="note">' +
+                    '<strong>Atencao:</strong> ' + overClasses.join(', ') +
+                    (overClasses.length === 1 ? ' esta' : ' estao') +
+                    ' acima da meta mesmo apos o aporte. Para rebalancear completamente, seria necessario resgatar dessas classes ou fazer aportes maiores nas demais.' +
+                '</div>';
+            }
+            document.getElementById('resultNotes').innerHTML = notes;
+
+            resultsDiv.classList.add('visible');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =====================================================
+        // EVENTOS
+        // =====================================================
+        document.getElementById('btnCalculate').addEventListener('click', calculate);
+
+        applyCurrencyMask(document.getElementById('aporte'));
+        applyCurrencyMask(document.getElementById('cotacaoDolar'));
+
+        // Inicializar
+        renderAssets();
+    </script>
+</body>
+</html>
